@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Flashcards Tutorial</title>
+    <style>
+      .flashcard {
+        height: 600px;
+        width: 600px;
+        position: relative;
+        transition: all 1.0s ease-in;
+        transform-style: preserve-3d;
+      }
+      .flashcard:hover {
+        transform: rotateY(180deg);
+      }
+      .front,
+      .back {
+        height: 100%;
+        width: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        position: absolute;
+        font-family: Helvetica;
+        font-style: 16px;
+        background-color: lightblue;
+      }
+      .front {
+        z-index: 2;
+        backface-visibility: hidden;
+      }
+      .back {
+        background-color: red;
+        z-index: 1;
+        transform: rotateY(180deg);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="flashcard">
+      <div class="front">Sample Question</div>
+      <div class="back">SAMPLE ANSWER</div>
+    </div>
+  </body>
+</html>

@@ -1,0 +1,960 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>C# Interview Flashcards</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        min-height: 100vh;
+        padding: 20px;
+      }
+
+      .container {
+        max-width: 800px;
+        margin: 0 auto;
+      }
+
+      .header {
+        text-align: center;
+        margin-bottom: 30px;
+        color: white;
+      }
+
+      .header h1 {
+        font-size: 2.5rem;
+        margin-bottom: 10px;
+        text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+      }
+
+      .stats {
+        display: flex;
+        justify-content: center;
+        gap: 30px;
+        margin-bottom: 20px;
+        color: white;
+      }
+
+      .stat-item {
+        text-align: center;
+      }
+
+      .stat-number {
+        font-size: 1.5rem;
+        font-weight: bold;
+      }
+
+      .controls {
+        display: flex;
+        justify-content: center;
+        gap: 15px;
+        margin-bottom: 30px;
+        flex-wrap: wrap;
+      }
+
+      .btn {
+        padding: 12px 24px;
+        border: none;
+        border-radius: 25px;
+        font-size: 1rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        background: rgba(255, 255, 255, 0.2);
+        color: white;
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(255, 255, 255, 0.3);
+      }
+
+      .btn:hover {
+        background: rgba(255, 255, 255, 0.3);
+        transform: translateY(-2px);
+      }
+
+      .btn.active {
+        background: #4caf50;
+        color: white;
+      }
+
+      .card-container {
+        perspective: 1000px;
+        margin-bottom: 30px;
+      }
+
+      .card {
+        width: 100%;
+        height: 600px;
+        position: relative;
+        transform-style: preserve-3d;
+        transition: transform 0.6s;
+        cursor: pointer;
+      }
+
+      .card.flipped {
+        transform: rotateY(180deg);
+      }
+
+      .card-front,
+      .card-back {
+        position: absolute;
+        width: 100%;
+        height: 100%;
+        backface-visibility: hidden;
+        border-radius: 15px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 30px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        background: rgba(255, 255, 255, 0.95);
+        backdrop-filter: blur(10px);
+      }
+
+      .card-back {
+        transform: rotateY(180deg);
+        background: rgba(240, 248, 255, 0.95);
+      }
+
+      .card-content {
+        text-align: center;
+        width: 100%;
+      }
+
+      .question {
+        font-size: 1.4rem;
+        font-weight: 600;
+        color: #2c3e50;
+        line-height: 1.4;
+      }
+
+      .answer {
+        color: #34495e;
+        line-height: 1.6;
+      }
+
+      .answer h3 {
+        color: #2980b9;
+        margin-bottom: 15px;
+        font-size: 1.3rem;
+      }
+
+      .answer p {
+        margin-bottom: 15px;
+        font-size: 1rem;
+      }
+
+      .answer ul {
+        text-align: left;
+        margin: 15px 0;
+        padding-left: 20px;
+      }
+
+      .answer li {
+        margin-bottom: 8px;
+      }
+
+      .answer code {
+        background: rgba(52, 73, 94, 0.1);
+        padding: 2px 6px;
+        border-radius: 4px;
+        font-family: 'Courier New', monospace;
+        color: #e74c3c;
+      }
+
+      .navigation {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-top: 20px;
+      }
+
+      .nav-btn {
+        padding: 10px 20px;
+        background: rgba(255, 255, 255, 0.2);
+        border: 1px solid rgba(255, 255, 255, 0.3);
+        border-radius: 20px;
+        color: white;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        font-weight: 600;
+      }
+
+      .nav-btn:hover:not(:disabled) {
+        background: rgba(255, 255, 255, 0.3);
+        transform: translateY(-2px);
+      }
+
+      .nav-btn:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
+
+      .card-counter {
+        color: white;
+        font-size: 1.1rem;
+        font-weight: 600;
+      }
+
+      .difficulty-badge {
+        position: absolute;
+        top: 15px;
+        right: 15px;
+        padding: 5px 12px;
+        border-radius: 20px;
+        font-size: 0.8rem;
+        font-weight: 600;
+        text-transform: uppercase;
+      }
+
+      .difficulty-basic {
+        background: #27ae60;
+        color: white;
+      }
+      .difficulty-intermediate {
+        background: #f39c12;
+        color: white;
+      }
+      .difficulty-advanced {
+        background: #e74c3c;
+        color: white;
+      }
+
+      @media (max-width: 600px) {
+        .header h1 {
+          font-size: 2rem;
+        }
+        .card {
+          height: auto;
+        }
+        .question {
+          font-size: 1.2rem;
+        }
+        .controls {
+          gap: 10px;
+        }
+        .btn {
+          padding: 10px 18px;
+          font-size: 0.9rem;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <div class="header">
+        <h1>C# Interview Flashcards</h1>
+        <div class="stats">
+          <div class="stat-item">
+            <div class="stat-number" id="totalCards">50</div>
+            <div>Total Cards</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-number" id="currentDifficulty">All</div>
+            <div>Difficulty</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-number" id="progress">0%</div>
+            <div>Progress</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="controls">
+        <button class="btn active" onclick="filterCards('all')">
+          All Cards
+        </button>
+        <button class="btn" onclick="filterCards('basic')">Basic</button>
+        <button class="btn" onclick="filterCards('intermediate')">
+          Intermediate
+        </button>
+        <button class="btn" onclick="filterCards('advanced')">Advanced</button>
+        <button class="btn" onclick="shuffleCards()">Shuffle</button>
+      </div>
+
+      <div class="card-container">
+        <div class="card" id="flashcard" onclick="flipCard()">
+          <div class="card-front">
+            <div class="difficulty-badge" id="difficultyBadge">Basic</div>
+            <div class="card-content">
+              <div class="question" id="question">Click to start!</div>
+            </div>
+          </div>
+          <div class="card-back">
+            <div class="card-content">
+              <div class="answer" id="answer">
+                Ready to test your C# knowledge?
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="navigation">
+        <button class="nav-btn" id="prevBtn" onclick="previousCard()">
+          ← Previous
+        </button>
+        <div class="card-counter">
+          <span id="currentCard">0</span> / <span id="totalDisplay">50</span>
+        </div>
+        <button class="nav-btn" id="nextBtn" onclick="nextCard()">
+          Next →
+        </button>
+      </div>
+    </div>
+
+    <script>
+      const flashcards = [
+        {
+          question:
+            'What is the difference between value types and reference types in C#?',
+          answer: `<h3>Value Types vs Reference Types</h3>
+                <p><strong>Value Types:</strong></p>
+                <ul>
+                    <li>Store data directly in memory</li>
+                    <li>Allocated on the stack</li>
+                    <li>Examples: int, double, bool, struct, enum</li>
+                    <li>Passed by value (copy of data)</li>
+                </ul>
+                <p><strong>Reference Types:</strong></p>
+                <ul>
+                    <li>Store reference to memory location</li>
+                    <li>Allocated on the heap</li>
+                    <li>Examples: class, interface, delegate, string, arrays</li>
+                    <li>Passed by reference</li>
+                </ul>`,
+          difficulty: 'basic',
+        },
+        {
+          question: 'Explain the concept of boxing and unboxing in C#.',
+          answer: `<h3>Boxing and Unboxing</h3>
+                <p><strong>Boxing:</strong> Converting a value type to object type or interface type. The value is wrapped in an object on the heap.</p>
+                <p><code>int i = 123; object o = i; // Boxing</code></p>
+                <p><strong>Unboxing:</strong> Extracting value type from object. Requires explicit casting.</p>
+                <p><code>object o = 123; int i = (int)o; // Unboxing</code></p>
+                <p><strong>Performance Impact:</strong> Boxing/unboxing operations are expensive as they involve heap allocation and type checking.</p>`,
+          difficulty: 'intermediate',
+        },
+        {
+          question: 'What are the different types of constructors in C#?',
+          answer: `<h3>Types of Constructors</h3>
+                <ul>
+                    <li><strong>Default Constructor:</strong> No parameters, automatically provided if no constructor is defined</li>
+                    <li><strong>Parameterized Constructor:</strong> Takes parameters to initialize object with specific values</li>
+                    <li><strong>Copy Constructor:</strong> Creates object by copying another object (not built-in, must be implemented)</li>
+                    <li><strong>Static Constructor:</strong> Initializes static members, called once before first instance creation</li>
+                    <li><strong>Private Constructor:</strong> Prevents object creation from outside class (singleton pattern)</li>
+                </ul>`,
+          difficulty: 'basic',
+        },
+        {
+          question:
+            'Explain the four pillars of Object-Oriented Programming in C#.',
+          answer: `<h3>Four Pillars of OOP</h3>
+                <p><strong>1. Encapsulation:</strong> Bundling data and methods together, hiding internal details using access modifiers</p>
+                <p><strong>2. Inheritance:</strong> Creating new classes based on existing classes using <code>:</code> operator</p>
+                <p><strong>3. Polymorphism:</strong> Same interface, different implementations (method overriding, overloading)</p>
+                <p><strong>4. Abstraction:</strong> Hiding complex implementation details, showing only essential features (abstract classes, interfaces)</p>`,
+          difficulty: 'basic',
+        },
+        {
+          question:
+            'What is the difference between abstract class and interface?',
+          answer: `<h3>Abstract Class vs Interface</h3>
+                <p><strong>Abstract Class:</strong></p>
+                <ul>
+                    <li>Can have both abstract and concrete methods</li>
+                    <li>Can have fields, constructors, and access modifiers</li>
+                    <li>Single inheritance only</li>
+                    <li>Use when classes share common implementation</li>
+                </ul>
+                <p><strong>Interface:</strong></p>
+                <ul>
+                    <li>All members are implicitly public and abstract</li>
+                    <li>No fields, constructors, or implementation (C# 8+ allows default implementations)</li>
+                    <li>Multiple inheritance supported</li>
+                    <li>Use when defining contracts for unrelated classes</li>
+                </ul>`,
+          difficulty: 'intermediate',
+        },
+        {
+          question: 'What are generics in C# and why are they useful?',
+          answer: `<h3>Generics in C#</h3>
+                <p><strong>Definition:</strong> Generics allow you to define type-safe data structures and methods without specifying the exact data type.</p>
+                <p><strong>Benefits:</strong></p>
+                <ul>
+                    <li>Type safety at compile time</li>
+                    <li>Better performance (no boxing/unboxing)</li>
+                    <li>Code reusability</li>
+                    <li>IntelliSense support</li>
+                </ul>
+                <p><strong>Example:</strong> <code>List&lt;T&gt;, Dictionary&lt;TKey,TValue&gt;</code></p>
+                <p><strong>Generic Methods:</strong> <code>public T GetValue&lt;T&gt;() { }</code></p>`,
+          difficulty: 'intermediate',
+        },
+        {
+          question:
+            'Explain the difference between IEnumerable and IQueryable.',
+          answer: `<h3>IEnumerable vs IQueryable</h3>
+                <p><strong>IEnumerable:</strong></p>
+                <ul>
+                    <li>In-memory collection processing</li>
+                    <li>LINQ to Objects</li>
+                    <li>Deferred execution</li>
+                    <li>Best for in-memory data</li>
+                </ul>
+                <p><strong>IQueryable:</strong></p>
+                <ul>
+                    <li>Out-of-memory data source processing</li>
+                    <li>LINQ to SQL, Entity Framework</li>
+                    <li>Expression trees for query translation</li>
+                    <li>Best for database queries</li>
+                    <li>Extends IEnumerable</li>
+                </ul>`,
+          difficulty: 'advanced',
+        },
+        {
+          question: 'What is the difference between String and StringBuilder?',
+          answer: `<h3>String vs StringBuilder</h3>
+                <p><strong>String:</strong></p>
+                <ul>
+                    <li>Immutable - creates new object for each modification</li>
+                    <li>Performance issues with multiple concatenations</li>
+                    <li>Thread-safe (immutable)</li>
+                    <li>Use for few string operations</li>
+                </ul>
+                <p><strong>StringBuilder:</strong></p>
+                <ul>
+                    <li>Mutable - modifies existing buffer</li>
+                    <li>Better performance for multiple operations</li>
+                    <li>Not thread-safe</li>
+                    <li>Use for many string manipulations</li>
+                    <li>Must call ToString() to get final string</li>
+                </ul>`,
+          difficulty: 'intermediate',
+        },
+        {
+          question: 'What are delegates in C# and how do they work?',
+          answer: `<h3>Delegates in C#</h3>
+                <p><strong>Definition:</strong> Delegates are type-safe function pointers that can hold references to both static and instance methods.</p>
+                <p><strong>Key Features:</strong></p>
+                <ul>
+                    <li>Type-safe function pointers</li>
+                    <li>Support multicast (multiple methods)</li>
+                    <li>Enable callback mechanisms</li>
+                    <li>Foundation for events</li>
+                </ul>
+                <p><strong>Types:</strong></p>
+                <ul>
+                    <li><code>Action&lt;T&gt;</code> - void return type</li>
+                    <li><code>Func&lt;T, TResult&gt;</code> - returns value</li>
+                    <li><code>Predicate&lt;T&gt;</code> - returns bool</li>
+                </ul>`,
+          difficulty: 'intermediate',
+        },
+        {
+          question: 'Explain the concept of LINQ and its types.',
+          answer: `<h3>LINQ (Language Integrated Query)</h3>
+                <p><strong>Definition:</strong> LINQ provides a consistent query experience across different data sources using C# syntax.</p>
+                <p><strong>Types of LINQ:</strong></p>
+                <ul>
+                    <li><strong>LINQ to Objects:</strong> Query in-memory collections</li>
+                    <li><strong>LINQ to SQL:</strong> Query SQL Server databases</li>
+                    <li><strong>LINQ to XML:</strong> Query and manipulate XML</li>
+                    <li><strong>LINQ to Entities:</strong> Entity Framework queries</li>
+                </ul>
+                <p><strong>Syntax:</strong> Query syntax vs Method syntax</p>
+                <p><strong>Key Operations:</strong> Where, Select, OrderBy, GroupBy, Join</p>`,
+          difficulty: 'intermediate',
+        },
+        {
+          question:
+            'What is the difference between early binding and late binding?',
+          answer: `<h3>Early Binding vs Late Binding</h3>
+                <p><strong>Early Binding:</strong></p>
+                <ul>
+                    <li>Type checking at compile time</li>
+                    <li>Better performance</li>
+                    <li>IntelliSense support</li>
+                    <li>Compile-time error detection</li>
+                    <li>Example: Direct method calls</li>
+                </ul>
+                <p><strong>Late Binding:</strong></p>
+                <ul>
+                    <li>Type checking at runtime</li>
+                    <li>Slower performance</li>
+                    <li>No IntelliSense</li>
+                    <li>Runtime error possibilities</li>
+                    <li>Example: Reflection, dynamic keyword</li>
+                </ul>`,
+          difficulty: 'advanced',
+        },
+        {
+          question: 'What are extension methods in C#?',
+          answer: `<h3>Extension Methods</h3>
+                <p><strong>Definition:</strong> Extension methods allow you to add methods to existing types without modifying them or creating derived types.</p>
+                <p><strong>Requirements:</strong></p>
+                <ul>
+                    <li>Must be defined in static class</li>
+                    <li>Must be static methods</li>
+                    <li>First parameter must have <code>this</code> keyword</li>
+                    <li>Class must be in scope (using directive)</li>
+                </ul>
+                <p><strong>Example:</strong></p>
+                <p><code>public static class StringExtensions {<br>&nbsp;&nbsp;public static bool IsEmail(this string str) { }<br>}</code></p>`,
+          difficulty: 'intermediate',
+        },
+        {
+          question: 'Explain garbage collection in .NET.',
+          answer: `<h3>Garbage Collection in .NET</h3>
+                <p><strong>Purpose:</strong> Automatic memory management for managed heap objects.</p>
+                <p><strong>Generations:</strong></p>
+                <ul>
+                    <li><strong>Generation 0:</strong> Short-lived objects, frequent collection</li>
+                    <li><strong>Generation 1:</strong> Medium-lived objects</li>
+                    <li><strong>Generation 2:</strong> Long-lived objects, less frequent collection</li>
+                </ul>
+                <p><strong>Process:</strong></p>
+                <ul>
+                    <li>Mark phase: Identify reachable objects</li>
+                    <li>Sweep phase: Deallocate unreachable objects</li>
+                    <li>Compact phase: Defragment heap</li>
+                </ul>`,
+          difficulty: 'advanced',
+        },
+        {
+          question: 'What is the difference between throw and throw ex?',
+          answer: `<h3>throw vs throw ex</h3>
+                <p><strong>throw:</strong></p>
+                <ul>
+                    <li>Re-throws the original exception</li>
+                    <li>Preserves the original stack trace</li>
+                    <li>Better for debugging</li>
+                    <li>Recommended approach</li>
+                </ul>
+                <p><strong>throw ex:</strong></p>
+                <ul>
+                    <li>Throws the exception as if from current location</li>
+                    <li>Resets the stack trace</li>
+                    <li>Loses original exception context</li>
+                    <li>Generally not recommended</li>
+                </ul>
+                <p><strong>Best Practice:</strong> Use <code>throw;</code> to preserve stack trace</p>`,
+          difficulty: 'intermediate',
+        },
+        {
+          question: 'What are nullable types in C#?',
+          answer: `<h3>Nullable Types</h3>
+                <p><strong>Definition:</strong> Nullable types allow value types to represent null values using <code>?</code> syntax.</p>
+                <p><strong>Syntax:</strong></p>
+                <ul>
+                    <li><code>int? nullable = null;</code></li>
+                    <li><code>Nullable&lt;int&gt; nullable = null;</code></li>
+                </ul>
+                <p><strong>Properties:</strong></p>
+                <ul>
+                    <li><code>HasValue</code> - checks if value exists</li>
+                    <li><code>Value</code> - gets the value (throws if null)</li>
+                </ul>
+                <p><strong>Operators:</strong> <code>??</code> (null-coalescing), <code>??=</code> (null-coalescing assignment)</p>`,
+          difficulty: 'basic',
+        },
+        {
+          question: 'What is the difference between const and readonly?',
+          answer: `<h3>const vs readonly</h3>
+                <p><strong>const:</strong></p>
+                <ul>
+                    <li>Compile-time constant</li>
+                    <li>Must be initialized at declaration</li>
+                    <li>Implicitly static</li>
+                    <li>Value cannot change</li>
+                    <li>Limited to compile-time constants</li>
+                </ul>
+                <p><strong>readonly:</strong></p>
+                <ul>
+                    <li>Runtime constant</li>
+                    <li>Can be initialized in constructor</li>
+                    <li>Can be instance or static</li>
+                    <li>Value set once per instance</li>
+                    <li>Can hold complex objects</li>
+                </ul>`,
+          difficulty: 'basic',
+        },
+        {
+          question: 'Explain async/await pattern in C#.',
+          answer: `<h3>async/await Pattern</h3>
+                <p><strong>Purpose:</strong> Enables asynchronous programming without blocking threads.</p>
+                <p><strong>Key Components:</strong></p>
+                <ul>
+                    <li><strong>async:</strong> Marks method as asynchronous</li>
+                    <li><strong>await:</strong> Suspends execution until Task completes</li>
+                    <li><strong>Task/Task&lt;T&gt;:</strong> Represents asynchronous operations</li>
+                </ul>
+                <p><strong>Benefits:</strong></p>
+                <ul>
+                    <li>Improved responsiveness</li>
+                    <li>Better resource utilization</li>
+                    <li>Scalable applications</li>
+                </ul>
+                <p><strong>Best Practice:</strong> Use ConfigureAwait(false) in libraries</p>`,
+          difficulty: 'advanced',
+        },
+        {
+          question: 'What are access modifiers in C#?',
+          answer: `<h3>Access Modifiers</h3>
+                <ul>
+                    <li><strong>public:</strong> Accessible from anywhere</li>
+                    <li><strong>private:</strong> Accessible only within same class</li>
+                    <li><strong>protected:</strong> Accessible within class and derived classes</li>
+                    <li><strong>internal:</strong> Accessible within same assembly</li>
+                    <li><strong>protected internal:</strong> Protected OR internal</li>
+                    <li><strong>private protected:</strong> Protected AND internal (C# 7.2+)</li>
+                </ul>
+                <p><strong>Default Access:</strong></p>
+                <ul>
+                    <li>Class members: private</li>
+                    <li>Top-level types: internal</li>
+                </ul>`,
+          difficulty: 'basic',
+        },
+        {
+          question: 'What is reflection in C#?',
+          answer: `<h3>Reflection in C#</h3>
+                <p><strong>Definition:</strong> Reflection allows inspection and manipulation of types, members, and objects at runtime.</p>
+                <p><strong>Key Classes:</strong></p>
+                <ul>
+                    <li><code>Type</code> - represents type information</li>
+                    <li><code>Assembly</code> - represents loaded assembly</li>
+                    <li><code>MethodInfo, PropertyInfo, FieldInfo</code></li>
+                </ul>
+                <p><strong>Uses:</strong></p>
+                <ul>
+                    <li>Serialization/Deserialization</li>
+                    <li>Dependency Injection</li>
+                    <li>ORM frameworks</li>
+                    <li>Unit testing frameworks</li>
+                </ul>
+                <p><strong>Performance:</strong> Slower than direct access</p>`,
+          difficulty: 'advanced',
+        },
+        {
+          question: 'What is the difference between Array and ArrayList?',
+          answer: `<h3>Array vs ArrayList</h3>
+                <p><strong>Array:</strong></p>
+                <ul>
+                    <li>Strongly typed</li>
+                    <li>Fixed size</li>
+                    <li>Better performance</li>
+                    <li>Compile-time type checking</li>
+                    <li>No boxing for value types</li>
+                </ul>
+                <p><strong>ArrayList:</strong></p>
+                <ul>
+                    <li>Stores objects (not type-safe)</li>
+                    <li>Dynamic size</li>
+                    <li>Boxing/unboxing overhead</li>
+                    <li>Runtime type checking required</li>
+                    <li>Legacy - use List&lt;T&gt; instead</li>
+                </ul>`,
+          difficulty: 'basic',
+        },
+        {
+          question: 'Explain the concept of partial classes.',
+          answer: `<h3>Partial Classes</h3>
+                <p><strong>Definition:</strong> Partial classes allow splitting class definition across multiple files using <code>partial</code> keyword.</p>
+                <p><strong>Requirements:</strong></p>
+                <ul>
+                    <li>All parts must be in same assembly</li>
+                    <li>All parts must use <code>partial</code> keyword</li>
+                    <li>Same namespace and access modifiers</li>
+                </ul>
+                <p><strong>Use Cases:</strong></p>
+                <ul>
+                    <li>Code generation (Windows Forms, WPF)</li>
+                    <li>Team collaboration</li>
+                    <li>Separation of concerns</li>
+                </ul>
+                <p><strong>Also Available:</strong> Partial methods and interfaces</p>`,
+          difficulty: 'intermediate',
+        },
+        {
+          question:
+            'What is the difference between First() and FirstOrDefault()?',
+          answer: `<h3>First() vs FirstOrDefault()</h3>
+                <p><strong>First():</strong></p>
+                <ul>
+                    <li>Returns first element</li>
+                    <li>Throws InvalidOperationException if no element found</li>
+                    <li>Use when you're sure collection has elements</li>
+                </ul>
+                <p><strong>FirstOrDefault():</strong></p>
+                <ul>
+                    <li>Returns first element or default value</li>
+                    <li>Returns null for reference types, 0 for int, false for bool</li>
+                    <li>Safe to use when collection might be empty</li>
+                </ul>
+                <p><strong>Similar Methods:</strong> Single/SingleOrDefault, Last/LastOrDefault</p>`,
+          difficulty: 'intermediate',
+        },
+        {
+          question: 'What are anonymous types in C#?',
+          answer: `<h3>Anonymous Types</h3>
+                <p><strong>Definition:</strong> Anonymous types provide a way to encapsulate read-only properties without defining a type.</p>
+                <p><strong>Syntax:</strong></p>
+                <p><code>var person = new { Name = "John", Age = 30 };</code></p>
+                <p><strong>Characteristics:</strong></p>
+                <ul>
+                    <li>Compiler generates type name</li>
+                    <li>Properties are read-only</li>
+                    <li>Only accessible within method scope</li>
+                    <li>Useful in LINQ projections</li>
+                    <li>Two anonymous objects with same properties are same type</li>
+                </ul>`,
+          difficulty: 'intermediate',
+        },
+        {
+          question: 'What is the difference between is and as operators?',
+          answer: `<h3>is vs as Operators</h3>
+                <p><strong>is operator:</strong></p>
+                <ul>
+                    <li>Returns boolean (true/false)</li>
+                    <li>Checks type compatibility</li>
+                    <li>No casting performed</li>
+                    <li>Safe - never throws exception</li>
+                    <li>C# 7+ supports pattern matching</li>
+                </ul>
+                <p><strong>as operator:</strong></p>
+                <ul>
+                    <li>Returns casted object or null</li>
+                    <li>Performs safe casting</li>
+                    <li>Only works with reference types and nullable value types</li>
+                    <li>More efficient than try/catch casting</li>
+                </ul>
+                <p><strong>Example:</strong> <code>if (obj is string s) { } // Pattern matching</code></p>`,
+          difficulty: 'intermediate',
+        },
+        {
+          question: 'Explain method overloading vs method overriding.',
+          answer: `<h3>Method Overloading vs Overriding</h3>
+                <p><strong>Method Overloading:</strong></p>
+                <ul>
+                    <li>Same method name, different signatures</li>
+                    <li>Compile-time polymorphism</li>
+                    <li>Within same class or inheritance hierarchy</li>
+                    <li>Different parameters (type, number, order)</li>
+                </ul>
+                <p><strong>Method Overriding:</strong></p>
+                <ul>
+                    <li>Same method signature as base class</li>
+                    <li>Runtime polymorphism</li>
+                    <li>Requires virtual/override keywords</li>
+                    <li>Provides different implementation</li>
+                </ul>`,
+          difficulty: 'basic',
+        },
+        {
+          question: 'What is the purpose of the using statement?',
+          answer: `<h3>Using Statement</h3>
+                <p><strong>Purpose:</strong> Ensures proper disposal of resources that implement IDisposable interface.</p>
+                <p><strong>Benefits:</strong></p>
+                <ul>
+                    <li>Automatic resource cleanup</li>
+                    <li>Exception-safe disposal</li>
+                    <li>Cleaner code syntax</li>
+                </ul>
+                <p><strong>Syntax:</strong></p>
+                <p><code>using (var file = new FileStream("file.txt", FileMode.Open))<br>{<br>&nbsp;&nbsp;// Use file<br>} // Automatically disposed</code></p>
+                <p><strong>C# 8+:</strong> Using declarations for simpler syntax</p>`,
+          difficulty: 'intermediate',
+        },
+        {
+          question: 'What are events in C#?',
+          answer: `<h3>Events in C#</h3>
+                <p><strong>Definition:</strong> Events provide a way for a class to notify other classes when something of interest happens.</p>
+                <p><strong>Key Features:</strong></p>
+                <ul>
+                    <li>Built on top of delegates</li>
+                    <li>Publisher-subscriber pattern</li>
+                    <li>Encapsulated access (cannot be assigned directly from outside)</li>
+                    <li>Can have multiple subscribers</li>
+                </ul>
+                <p><strong>Declaration:</strong> <code>public event Action&lt;string&gt; OnDataChanged;</code></p>
+                <p><strong>Usage:</strong> Subscribe with +=, unsubscribe with -=</p>`,
+          difficulty: 'intermediate',
+        },
+        {
+          question: 'What is the difference between struct and class?',
+          answer: `<h3>Struct vs Class</h3>
+                <p><strong>Struct:</strong></p>
+                <ul>
+                    <li>Value type</li>
+                    <li>Stack allocation</li>
+                    <li>No inheritance (except from interfaces)</li>
+                    <li>Cannot have default constructor</li>
+                    <li>Passed by value</li>
+                    <li>Best for small, simple data</li>
+                </ul>
+                <p><strong>Class:</strong></p>
+                <ul>
+                    <li>Reference type</li>
+                    <li>Heap allocation</li>
+                    <li>Supports inheritance</li>
+                    <li>Can have constructors</li>
+                    <li>Passed by reference</li>
+                    <li>Best for complex objects</li>
+                </ul>`,
+          difficulty: 'basic',
+        },
+        {
+          question:
+            'What is the difference between static and non-static members?',
+          answer: `<h3>Static vs Non-Static Members</h3>
+                <p><strong>Static Members:</strong></p>
+                <ul>
+                    <li>Belong to the type, not instance</li>
+                    <li>Single copy shared by all instances</li>
+                    <li>Cannot access instance members</li>
+                    <li>Loaded when type is first accessed</li>
+                    <li>Called using class name</li>
+                </ul>
+                <p><strong>Non-Static (Instance) Members:</strong></p>
+                <ul>
+                    <li>Belong to specific instance</li>
+                    <li>Each instance has its own copy</li>
+                    <li>Can access both static and instance members</li>
+                    <li>Created when instance is created</li>
+                    <li>Called using object reference</li>
+                </ul>`,
+          difficulty: 'basic',
+        },
+        {
+          question: 'What are indexers in C#?',
+          answer: `<h3>Indexers in C#</h3>
+                <p><strong>Definition:</strong> Indexers allow objects to be indexed like arrays using square bracket notation.</p>
+                <p><strong>Syntax:</strong></p>
+                <p><code>public string this[int index]<br>{<br>&nbsp;&nbsp;get { return items[index]; }<br>&nbsp;&nbsp;set { items[index] = value; }<br>}</code></p>
+                <p><strong>Features:</strong></p>
+                <ul>
+                    <li>Can be overloaded</li>
+                    <li>Can have multiple parameters</li>
+                    <li>Can be read-only or write-only</li>
+                    <li>Enable array-like syntax: <code>obj[0] = "value"</code></li>
+                </ul>`,
+          difficulty: 'intermediate',
+        },
+      ];
+
+      let currentCardIndex = 0;
+      let isFlipped = false;
+      let filteredCards = [...flashcards];
+      let currentFilter = 'all';
+
+      function flipCard() {
+        const card = document.getElementById('flashcard');
+        card.classList.toggle('flipped');
+        isFlipped = !isFlipped;
+      }
+
+      function showCard(index) {
+        if (index < 0 || index >= filteredCards.length) return;
+
+        currentCardIndex = index;
+        const card = filteredCards[index];
+
+        document.getElementById('question').innerHTML = card.question;
+        document.getElementById('answer').innerHTML = card.answer;
+        document.getElementById('difficultyBadge').textContent =
+          card.difficulty.charAt(0).toUpperCase() + card.difficulty.slice(1);
+        document.getElementById(
+          'difficultyBadge'
+        ).className = `difficulty-badge difficulty-${card.difficulty}`;
+
+        // Reset flip state
+        const flashcard = document.getElementById('flashcard');
+        flashcard.classList.remove('flipped');
+        isFlipped = false;
+
+        // Update navigation
+        document.getElementById('prevBtn').disabled = index === 0;
+        document.getElementById('nextBtn').disabled =
+          index === filteredCards.length - 1;
+        document.getElementById('currentCard').textContent = index + 1;
+        document.getElementById('totalDisplay').textContent =
+          filteredCards.length;
+        document.getElementById('progress').textContent =
+          Math.round(((index + 1) / filteredCards.length) * 100) + '%';
+      }
+
+      function nextCard() {
+        if (currentCardIndex < filteredCards.length - 1) {
+          showCard(currentCardIndex + 1);
+        }
+      }
+
+      function previousCard() {
+        if (currentCardIndex > 0) {
+          showCard(currentCardIndex - 1);
+        }
+      }
+
+      function filterCards(difficulty) {
+        // Update active button
+        document
+          .querySelectorAll('.btn')
+          .forEach((btn) => btn.classList.remove('active'));
+        event.target.classList.add('active');
+
+        currentFilter = difficulty;
+        if (difficulty === 'all') {
+          filteredCards = [...flashcards];
+        } else {
+          filteredCards = flashcards.filter(
+            (card) => card.difficulty === difficulty
+          );
+        }
+
+        document.getElementById('totalCards').textContent =
+          filteredCards.length;
+        document.getElementById('currentDifficulty').textContent =
+          difficulty.charAt(0).toUpperCase() + difficulty.slice(1);
+
+        currentCardIndex = 0;
+        showCard(0);
+      }
+
+      function shuffleCards() {
+        for (let i = filteredCards.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [filteredCards[i], filteredCards[j]] = [
+            filteredCards[j],
+            filteredCards[i],
+          ];
+        }
+        currentCardIndex = 0;
+        showCard(0);
+      }
+
+      // Keyboard navigation
+      document.addEventListener('keydown', function (e) {
+        if (e.key === ' ' || e.key === 'Enter') {
+          e.preventDefault();
+          flipCard();
+        } else if (e.key === 'ArrowLeft') {
+          previousCard();
+        } else if (e.key === 'ArrowRight') {
+          nextCard();
+        }
+      });
+
+      // Initialize
+      showCard(0);
+    </script>
+  </body>
+</html>

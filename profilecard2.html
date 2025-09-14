@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Modern Profile</title>
+    <style>
+      body {
+        font-family: system-ui, sans-serif;
+        background: linear-gradient(to right, #74ebd5, #acb6e5);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 100vh;
+        margin: 0;
+      }
+
+      article {
+        background: white;
+        border-radius: 1rem;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+        max-width: 320px;
+        width: 90%;
+        overflow: hidden;
+        transition: transform 0.3s ease;
+      }
+
+      article:hover {
+        transform: translateY(-10px);
+      }
+
+      header {
+        background: #333;
+        color: white;
+        padding: 1rem;
+        text-align: center;
+      }
+
+      section {
+        padding: 1rem;
+      }
+      a:link {
+        color: blue;
+      }
+      a:visited {
+        color: purple;
+      }
+      a:hover {
+        text-decoration: underline;
+      }
+      a:active {
+        color: red;
+      }
+      .btn {
+        display: inline-block;
+        background: linear-gradient(to right, #667eea, #764ba2);
+        color: white;
+        padding: 0.6rem 1.2rem;
+        border-radius: 0.5rem;
+        text-decoration: none;
+        transition: background 0.3s ease;
+      }
+
+      .btn:hover {
+        background: linear-gradient(to diagonally, #764ba2, #667eea);
+      }
+    </style>
+  </head>
+  <body>
+    <article>
+      <header>
+        <h2>John Doe</h2>
+      </header>
+      <section>
+        <p><strong>Email:</strong> john@example.com</p>
+        <p>
+          <strong>Website:</strong> <a href="http://google.com">google.com</a>
+        </p>
+        <a href="#" class="btn">Contact</a>
+      </section>
+    </article>
+  </body>
+</html>
